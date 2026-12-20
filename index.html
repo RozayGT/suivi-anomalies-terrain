@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
-<meta name="theme-color" content="#161a20">
+<meta name="theme-color" content="#10161c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Anomalies">
@@ -29,7 +29,7 @@
       if(localStorage.getItem('anomalies_theme') === 'light'){
         document.documentElement.setAttribute('data-theme','light');
         var m = document.querySelector('meta[name="theme-color"]');
-        if(m) m.setAttribute('content', '#F4F5F7');
+        if(m) m.setAttribute('content', '#F2F0EB');
       }
     }catch(e){}
   })();
@@ -39,56 +39,62 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
+  /* Palette « ardoise et turquoise » (sombre) et « blanc chaud et bleu canard »
+     (clair). Les deux partagent la même logique : une seule couleur d'action,
+     des statuts adoucis mais bien distincts, et un texte sur la couleur
+     d'action (--on-accent) adapté à chaque thème. */
   :root{
-    --bg:#161a20;
-    --bg-alt:#11151a;
-    --panel:#1e242c;
-    --panel-2:#252c35;
-    --line:#333c48;
-    --text:#EDEFF3;
-    --text-dim:#8f99a8;
-    --text-faint:#5c6673;
-    --accent:#5B9BD8;
-    --accent-dim:#3a4a5a;
-    --red:#E5484D;
-    --red-bg:rgba(229,72,77,0.14);
-    --amber:#F2A93C;
-    --amber-bg:rgba(242,169,60,0.14);
-    --green:#3DBE79;
-    --green-bg:rgba(61,190,121,0.14);
+    --bg:#10161c;
+    --bg-alt:#0c1116;
+    --panel:#1a232c;
+    --panel-2:#212c37;
+    --line:#2f3c48;
+    --text:#E6EDF2;
+    --text-dim:#8E9CA8;
+    --text-faint:#6B7884;
+    --accent:#2EC4B6;
+    --accent-dim:rgba(46,196,182,0.16);
+    --on-accent:#05302B;
+    --red:#EF6F6C;
+    --red-bg:rgba(239,111,108,0.15);
+    --amber:#F2B35B;
+    --amber-bg:rgba(242,179,91,0.15);
+    --green:#5BC79A;
+    --green-bg:rgba(91,199,154,0.15);
     /* Couleurs pleines des pastilles et bandes de statut : elles doivent rester
        vives dans les deux thèmes, indépendamment de la lisibilité du texte. */
-    --red-solid:#E5484D;
-    --amber-solid:#F2A93C;
-    --green-solid:#3DBE79;
-    --violet:#A78BFA;
-    --violet-bg:rgba(167,139,250,0.16);
+    --red-solid:#EF6F6C;
+    --amber-solid:#F2B35B;
+    --green-solid:#5BC79A;
+    --violet:#B58CF5;
+    --violet-bg:rgba(181,140,245,0.16);
     --radius:12px;
     --shadow:0 8px 24px rgba(0,0,0,0.35);
   }
   [data-theme="light"]{
-    --bg:#F4F5F7;
+    --bg:#F2F0EB;
     --bg-alt:#FFFFFF;
     --panel:#FFFFFF;
-    --panel-2:#EDEFF2;
-    --line:#DBDFE5;
-    --text:#1B2129;
-    --text-dim:#5C6673;
-    --text-faint:#848E9C;
-    --accent:#2E6DA4;
-    --accent-dim:#DCE9F5;
-    --red:#C82D33;
-    --red-bg:rgba(200,45,51,0.10);
-    --amber:#9C6300;
-    --amber-bg:rgba(242,169,60,0.18);
-    --green:#188053;
-    --green-bg:rgba(24,128,83,0.10);
-    --red-solid:#E5484D;
-    --amber-solid:#F2A93C;
-    --green-solid:#3DBE79;
+    --panel-2:#F6F4F0;
+    --line:#E0DCD3;
+    --text:#232624;
+    --text-dim:#5F6661;
+    --text-faint:#7C837E;
+    --accent:#1F6F78;
+    --accent-dim:#DCEBEC;
+    --on-accent:#FFFFFF;
+    --red:#B83C36;
+    --red-bg:rgba(200,70,63,0.10);
+    --amber:#8A560C;
+    --amber-bg:rgba(181,118,26,0.14);
+    --green:#3D7631;
+    --green-bg:rgba(76,138,62,0.12);
+    --red-solid:#D2504A;
+    --amber-solid:#E0A23A;
+    --green-solid:#4C9A5E;
     --violet:#6D48D6;
     --violet-bg:rgba(109,72,214,0.12);
-    --shadow:0 8px 24px rgba(20,25,35,0.12);
+    --shadow:0 8px 24px rgba(35,38,36,0.10);
   }
   *,*::before,*::after{box-sizing:border-box;}
   /* Supprime le rectangle bleu au toucher et la sélection de texte accidentelle
@@ -163,7 +169,7 @@
   }
   .avatar-btn{
     width:38px; height:38px; border-radius:50%; border:none; flex-shrink:0;
-    background:var(--accent); color:#0d1116; font-size:16px; font-weight:700;
+    background:var(--accent); color:var(--on-accent); font-size:16px; font-weight:700;
     display:flex; align-items:center; justify-content:center; cursor:pointer;
     font-family:'Oswald',sans-serif;
   }
@@ -208,7 +214,7 @@
     flex-shrink:0; background:var(--panel); border:1px solid var(--line); color:var(--text-dim);
     border-radius:999px; padding:9px 14px; font-size:13px; cursor:pointer; white-space:nowrap;
   }
-  .chip[data-active="true"]{background:var(--accent); border-color:var(--accent); color:#0d1116; font-weight:600;}
+  .chip[data-active="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600;}
   .search-wrap{position:relative;}
   #searchInput{
     width:100%; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -218,6 +224,70 @@
 
   /* ---------- Category rail ---------- */
   .rail{padding:4px 16px 12px; border-left:2px solid var(--line); margin:0 16px 0 22px;}
+  /* ---------- Accueil en tuiles ----------
+     L'écran d'accueil montre une tuile par catégorie ; toucher une tuile ouvre
+     l'écran de la catégorie (mêmes fiches qu'avant). L'historique garde la liste. */
+  .rail.tiles-mode, .rail.cat-mode{border-left:none; margin:0; padding:4px 16px 96px;}
+  .summary{
+    flex:1; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:11px 13px;
+  }
+  .summary-top{display:flex; justify-content:space-between; align-items:baseline;}
+  .summary-lbl{font-size:12px; color:var(--text-dim);}
+  .summary-num{font-family:'Oswald',sans-serif; font-size:24px; line-height:1;}
+  .summary-bar{display:flex; gap:2px; height:7px; border-radius:4px; overflow:hidden; margin:8px 0 7px; background:var(--panel-2);}
+  .summary-bar span{display:block;}
+  .summary-legend{font-size:11.5px; color:var(--text-dim);}
+  .summary-legend .r{color:var(--red);} .summary-legend .a{color:var(--amber);} .summary-legend .g{color:var(--green);}
+  .tiles{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-bottom:14px;}
+  .tile{
+    font:inherit; color:var(--text); text-align:left; cursor:pointer;
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:12px; display:flex; flex-direction:column; gap:7px; min-height:108px;
+    transition:transform 0.12s ease;
+  }
+  .tile:active{transform:scale(0.97);}
+  .tile[data-worst="red"]{border-color:var(--red-solid);}
+  .tile[data-worst="amber"]{border-color:var(--amber-solid);}
+  .tile[data-worst="green"]{border-color:var(--green-solid);}
+  .tile-head{display:flex; justify-content:space-between; align-items:center;}
+  .tile-icon{
+    width:36px; height:36px; border-radius:11px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--panel-2); color:var(--text-faint);
+  }
+  .tile-icon svg{width:20px; height:20px;}
+  .tile[data-worst="red"] .tile-icon, .cat-screen-head[data-worst="red"] .tile-icon{background:var(--red-bg); color:var(--red);}
+  .tile[data-worst="amber"] .tile-icon, .cat-screen-head[data-worst="amber"] .tile-icon{background:var(--amber-bg); color:var(--amber);}
+  .tile[data-worst="green"] .tile-icon, .cat-screen-head[data-worst="green"] .tile-icon{background:var(--green-bg); color:var(--green);}
+  .tile-count{font-family:'Oswald',sans-serif; font-size:28px; line-height:1; color:var(--text-faint);}
+  .tile[data-worst="red"] .tile-count{color:var(--red);}
+  .tile[data-worst="amber"] .tile-count{color:var(--amber);}
+  .tile[data-worst="green"] .tile-count{color:var(--green);}
+  .tile-name{font-size:14px; font-weight:600; line-height:1.2;}
+  .tile-dots{display:flex; gap:9px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--text-faint);}
+  .tile-dots .r{color:var(--red);} .tile-dots .a{color:var(--amber);} .tile-dots .g{color:var(--green);}
+  .tile.is-empty{opacity:0.7;}
+  .tile.is-empty .tile-name{color:var(--text-dim); font-weight:500;}
+  .tile.is-dim{opacity:0.35;}
+  .results-head{font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); margin:2px 0 8px;}
+  .results-list{display:grid; grid-template-columns:minmax(0,1fr); gap:0;}
+  .card-cat{
+    font-size:10.5px; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-dim);
+    font-family:'Oswald',sans-serif;
+  }
+  .cat-screen-head{display:flex; align-items:center; gap:10px; margin:2px 0 12px;}
+  .cat-back{
+    width:38px; height:38px; border-radius:11px; flex-shrink:0; cursor:pointer;
+    background:var(--panel); border:1px solid var(--line); color:var(--text);
+    font-size:22px; line-height:1; display:flex; align-items:center; justify-content:center; padding:0 0 3px;
+  }
+  .cat-screen-title{font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:0.03em; text-transform:uppercase; flex:1; min-width:0;}
+  .cat-screen-sum{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-dim); white-space:nowrap;}
+  .cat-screen-sum .r{color:var(--red);} .cat-screen-sum .a{color:var(--amber);}
+  .rail.cat-mode .category-header{display:none;}
+  .rail.cat-mode .category .category-body{padding-top:12px;}
+  @media (min-width:600px){ .tiles{grid-template-columns:repeat(3, minmax(0,1fr));} }
   .category{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:var(--radius); margin-bottom:10px; overflow:hidden;}
   .category[data-worst="red"]{border-left-color:var(--red-solid);}
   .category[data-worst="amber"]{border-left-color:var(--amber-solid);}
@@ -249,7 +319,7 @@
     display:flex; background:var(--panel-2); border:1px solid var(--line);
     border-radius:10px; overflow:hidden; margin-bottom:8px; cursor:pointer;
   }
-  .anomaly-card:active{background:#2c333d;}
+  .anomaly-card:active{background:var(--line);}
   .card-band{width:4px; flex-shrink:0; align-self:stretch;}
   .card-band.non-traite{background:var(--red-solid);}
   .card-band.en-cours{background:var(--amber-solid);}
@@ -297,7 +367,7 @@
   .card-photos{font-size:11.5px; color:var(--text-faint); white-space:nowrap; flex-shrink:0;}
   .mini-avatar{
     display:inline-flex; align-items:center; justify-content:center; border-radius:50%;
-    background:var(--accent); color:#0d1116; font-family:'Oswald',sans-serif; font-weight:600;
+    background:var(--accent); color:var(--on-accent); font-family:'Oswald',sans-serif; font-weight:600;
     flex-shrink:0; overflow:hidden;
   }
   .card-author{
@@ -308,6 +378,9 @@
     font-size:10px; color:var(--text-faint); max-width:64px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
+  .card-author-text{display:flex; flex-direction:column; min-width:0; line-height:1.15;}
+  .card-author-label{font-size:9.5px; color:var(--text-faint); white-space:nowrap;}
+  .card-author-text .card-author-name{color:var(--text-dim);}
 
   .add-anomaly-btn{
     width:100%; background:transparent; border:1px dashed var(--line); color:var(--accent);
@@ -321,7 +394,7 @@
   /* ---------- FAB ---------- */
   .fab{
     position:fixed; bottom:22px; right:calc(50% - 320px + 22px);
-    width:56px; height:56px; border-radius:50%; background:var(--accent); color:#0d1116;
+    width:56px; height:56px; border-radius:50%; background:var(--accent); color:var(--on-accent);
     border:none; font-size:28px; box-shadow:var(--shadow); cursor:pointer; z-index:30;
     display:flex; align-items:center; justify-content:center; line-height:1;
   }
@@ -364,7 +437,7 @@
     white-space:nowrap; font-family:inherit;
   }
   .lieu-chip[data-active="true"]{
-    background:var(--accent); border-color:var(--accent); color:#0d1116; font-weight:600;
+    background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600;
   }
   .field{margin-bottom:13px;}
   .field label{display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.02em;}
@@ -392,7 +465,7 @@
     border-top:1px solid var(--line);
   }
   .btn{flex:1; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:14.5px; font-weight:600; cursor:pointer;}
-  .btn.primary{background:var(--accent); border-color:var(--accent); color:#0d1116;}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent);}
   .btn.danger{background:transparent; border-color:var(--red); color:var(--red); flex:0 0 auto; padding:12px 16px;}
   .btn:active{opacity:0.85;}
 
@@ -489,7 +562,7 @@
     padding:16px 15px; margin-bottom:20px; display:flex; align-items:center; gap:13px;
   }
   .account-card .avatar-lg{
-    width:46px; height:46px; border-radius:50%; background:var(--accent); color:#0d1116;
+    width:46px; height:46px; border-radius:50%; background:var(--accent); color:var(--on-accent);
     display:flex; align-items:center; justify-content:center; flex-shrink:0;
     font-family:'Oswald',sans-serif; font-size:19px; font-weight:700;
   }
@@ -611,7 +684,7 @@
   .btn.danger-solid{background:var(--red); border-color:var(--red); color:#fff; flex:1;}
 
   .new-badge{
-    background:var(--accent); color:#0d1116; font-size:9px; font-weight:700;
+    background:var(--accent); color:var(--on-accent); font-size:9px; font-weight:700;
     padding:2px 5px; border-radius:5px; letter-spacing:0.03em; text-align:center;
   }
   .loading-screen{display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:70vh; color:var(--text-dim); gap:10px;}
@@ -667,6 +740,14 @@
     }
     .rail > *:not(.category){grid-column:1 / -1;}
     .rail .category{margin-bottom:0;}
+    .tiles{grid-template-columns:repeat(auto-fill, minmax(178px, 1fr)); gap:12px; margin-bottom:18px;}
+    .results-list{grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px;}
+    .results-list .anomaly-card{margin-bottom:0;}
+    .rail.tiles-mode, .rail.cat-mode{display:block; padding:20px 24px 40px;}
+    .rail.cat-mode .category{margin-bottom:0;}
+    .rail.cat-mode .category .category-body{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; align-items:start;}
+    .rail.cat-mode .category-body > *{margin-bottom:0;}
+    .rail.cat-mode .category-body > *:not(.anomaly-card){grid-column:1 / -1;}
     /* Une catégorie dépliée prend toute la largeur et range ses fiches sur deux
        colonnes. Sans cela, sa voisine de ligne restait seule face à un grand vide.
        Les catégories repliées, de hauteur égale, continuent d'aller par deux, et
@@ -895,6 +976,8 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
   let anomalies = [];
   let profile = {name:''};
   let expanded = new Set();
+  // Catégorie ouverte depuis l'écran des tuiles (null : écran des tuiles).
+  let openCat = null;
   let activeFilter = 'all';
   let currentView = 'home';
   let searchTerm = '';
@@ -1075,7 +1158,7 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     else document.documentElement.removeAttribute('data-theme');
     try{ localStorage.setItem('anomalies_theme', t); }catch(e){ /* ignore */ }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if(metaTheme) metaTheme.setAttribute('content', t === 'light' ? '#F4F5F7' : '#161a20');
+    if(metaTheme) metaTheme.setAttribute('content', t === 'light' ? '#F2F0EB' : '#10161c');
   }
   function hasSeenTutorial(){
     try{ return localStorage.getItem('anomalies_tutorial_seen') === 'true'; }catch(e){ return false; }
@@ -1301,7 +1384,7 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     }, 5000);
   }
 
-  const APP_VERSION = '6.1';
+  const APP_VERSION = '6.3';
   const MAX_PHOTOS = 4;
   // Numéro d'ordre de l'anomalie au sein de sa catégorie, extrait de l'identifiant
   // (CDV-002 → 2). L'identifiant complet reste utilisé dans la fiche et l'export.
@@ -1398,6 +1481,23 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
   }
   function activeAnomalies(){ return anomalies.filter(a => !isArchived(a)); }
   function archivedAnomalies(){ return anomalies.filter(isArchived); }
+  const CAT_ICONS = {
+    'percage-insert': '<path d="M12 3v14"/><path d="M8 6h8"/><path d="M8.5 10h7"/><path d="M9 14h6"/><path d="M12 17l-1.6 4h3.2z"/>',
+    'aiguille': '<path d="M7 21V3"/><path d="M17 21v-5c0-4-10-5-10-10"/>',
+    'crocodile': '<path d="M3 18h18"/><path d="M6 18l3-6h6l3 6"/><path d="M9 12V9h6v3"/>',
+    'kvb': '<path d="M7 19h10l-1.5-6h-7z"/><path d="M12 13V9"/><path d="M8.5 7.5a5 5 0 0 1 7 0"/><path d="M6.2 5.2a8.2 8.2 0 0 1 11.6 0"/>',
+    'pedales': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6"/>',
+    'cdv': '<path d="M7 3v18"/><path d="M17 3v18"/><path d="M7 7.5h10"/><path d="M7 12h10"/><path d="M7 16.5h10"/>',
+    'signaux': '<rect x="8" y="2.5" width="8" height="15" rx="3"/><circle cx="12" cy="6.5" r="1.3"/><circle cx="12" cy="10" r="1.3"/><circle cx="12" cy="13.5" r="1.3"/><path d="M12 17.5V22"/>',
+    'centre': '<path d="M4 21V9.5L12 4l8 5.5V21"/><path d="M9.5 21v-6h5v6"/>',
+    'parafoudre': '<path d="M13 2.5L5.5 13.5h6l-1 8 8-11h-6z"/>',
+    'rechauffage': '<path d="M12 3c2.5 3.5 6 6 6 10.2A6 6 0 0 1 6 13.2c0-2.5 1.4-4 2.6-5.6.6 1.6 1.6 2.6 3 3.1C11.8 8.6 11.6 5.8 12 3z"/>',
+  };
+  function catIcon(id){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + (CAT_ICONS[id] || '<circle cx="12" cy="12" r="7"/>') + '</svg>';
+  }
+
   function viewAnomalies(){ return currentView === 'history' ? archivedAnomalies() : activeAnomalies(); }
 
   function computeCatStats(catId){
@@ -1445,10 +1545,20 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     }
     const c = {'Non traité':0,'En cours':0,'Traité':0};
     activeAnomalies().forEach(a=>{ if(c[a.statut]!==undefined) c[a.statut]++; });
+    // Traitées sur les 7 derniers jours, historique compris : un peu de valorisation.
+    const weekAgo = Date.now() - 7*24*3600e3;
+    const doneWeek = anomalies.filter(a=> a.statut === 'Traité' && a.treatedAt
+      && new Date(a.treatedAt).getTime() >= weekAgo).length;
+    const actives = c['Non traité'] + c['En cours'];
+    const seg = (n, color)=> n ? `<span style="flex:${n}; background:${color}"></span>` : '';
     bar.innerHTML = `
-      <div class="stat-pill red"><span class="num">${c['Non traité']}</span><span class="lbl">Non traité</span></div>
-      <div class="stat-pill amber"><span class="num">${c['En cours']}</span><span class="lbl">En cours</span></div>
-      <div class="stat-pill green"><span class="num">${c['Traité']}</span><span class="lbl">Traité</span></div>
+      <div class="summary">
+        <div class="summary-top"><span class="summary-lbl">Anomalies actives</span><span class="summary-num">${actives}</span></div>
+        <div class="summary-bar">${seg(c['Non traité'], 'var(--red-solid)')}${seg(c['En cours'], 'var(--amber-solid)')}</div>
+        <div class="summary-legend">${actives || doneWeek
+          ? `<span class="r">${c['Non traité']} à traiter</span> · <span class="a">${c['En cours']} en cours</span> · <span class="g">${doneWeek} traitée${doneWeek > 1 ? 's' : ''} cette semaine</span>`
+          : 'Aucune anomalie active'}</div>
+      </div>
     `;
   }
 
@@ -1469,31 +1579,8 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     ).join('');
   }
 
-  function renderCategories(){
-    const root = $('#categoryList');
-    const source = viewAnomalies();
-    const filterActive = currentView === 'history'
-      ? searchTerm.trim()!==''
-      : (activeFilter!=='all' || searchTerm.trim()!=='');
-    let html = '';
-    let anyVisible = false;
-
-    CATEGORIES.forEach(cat=>{
-      const all = source.filter(a=>a.category===cat.id);
-      const visibleItems = all.filter(matchesFilters);
-      if(currentView === 'history' && all.length === 0) return;
-      if(filterActive && visibleItems.length===0) return;
-      anyVisible = true;
-      const stats = computeCatStats(cat.id);
-      const worst = worstColor(stats);
-      const isOpen = filterActive ? true : expanded.has(cat.id);
-
-      let cardsHtml = '';
-      if(isOpen){
-        if(visibleItems.length===0){
-          cardsHtml = `<div class="empty-state" style="padding:18px 4px;"><div>Aucune anomalie ${filterActive?'ne correspond au filtre':'enregistrée'} pour l'instant.</div></div>`;
-        }else{
-          cardsHtml = visibleItems.slice().sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||'')).map(a=>{
+  // Carte d'une anomalie. showCat : rappel de la catégorie (liste de résultats).
+  function anomalyCardHtml(a, cat, showCat){
             const isNew = a.createdAt && (Date.now() - new Date(a.createdAt).getTime()) < 24*60*60*1000;
             const photoCount = getPhotoIds(a).length;
             // Anomalies antérieures à la 4.1 : pas d'identifiant, donc pas de numéro.
@@ -1504,6 +1591,7 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
               <span class="card-band ${bandClass}"></span>
               <div class="card-body">
                 <div class="card-top">
+                  ${showCat ? `<span class="card-cat">${escapeHtml(cat.label)}</span>` : ''}
                   ${/\d/.test(ord) ? `<span class="card-order" title="Numéro dans la catégorie">N° ${escapeHtml(ord)}</span>` : ''}
                   <span class="priority-chip ${priorityClass(a.priorite)}">${escapeHtml(a.priorite)}</span>
                   ${isNew ? '<span class="new-badge">NOUVEAU</span>' : ''}
@@ -1521,13 +1609,105 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
                     const who = treated ? a.traitePar : a.createdBy;
                     const uid = treated ? (a.traiteParUid || '') : (a.createdByUid || '');
                     if(!who) return '';
-                    const label = treated ? 'Traité par' : 'Ajouté par';
-                    return `<span class="card-author" title="${escapeHtml(label + ' ' + who)}">${avatarMarkup({uid, name: who}, 24)}<span class="card-author-name">${escapeHtml(who)}</span></span>`;
+                    const label = treated ? 'Traitée par' : 'Signalée par';
+                    return `<span class="card-author" title="${escapeHtml(label + ' ' + who)}">${avatarMarkup({uid, name: who}, 24)}<span class="card-author-text"><span class="card-author-label">${label}</span><span class="card-author-name">${escapeHtml(who)}</span></span></span>`;
                   })()}
                 </div>
               </div>
             </div>
-          `;}).join('');
+          `;
+  }
+
+  // Écran des tuiles : une tuile par catégorie, toujours visible. Pendant une
+  // recherche ou un filtre, les chiffres ne comptent que ce qui correspond, et
+  // la liste des résultats s'affiche sous les tuiles.
+  function renderTiles(root){
+    root.className = 'rail tiles-mode';
+    const source = viewAnomalies();
+    const filterActive = activeFilter !== 'all' || searchTerm.trim() !== '';
+    let tiles = '', results = [];
+    CATEGORIES.forEach(cat=>{
+      const all = source.filter(a=> a.category === cat.id);
+      const items = all.filter(matchesFilters);
+      const st = {'Non traité':0,'En cours':0,'Traité':0};
+      items.forEach(a=>{ if(st[a.statut] !== undefined) st[a.statut]++; });
+      const worst = worstColor(st);
+      const empty = all.length === 0;
+      const dim = !empty && filterActive && items.length === 0;
+      const dots = items.length
+        ? [st['Non traité'] ? `<span class="r">● ${st['Non traité']}</span>` : '',
+           st['En cours'] ? `<span class="a">● ${st['En cours']}</span>` : '',
+           st['Traité'] ? `<span class="g">● ${st['Traité']}</span>` : ''].join('')
+        : `<span>${filterActive && !empty ? 'aucun résultat' : 'rien à signaler'}</span>`;
+      tiles += `
+        <button class="tile${empty ? ' is-empty' : ''}${dim || (empty && filterActive) ? ' is-dim' : ''}" type="button"
+          data-tile="${cat.id}" data-worst="${worst}" aria-label="${escapeHtml(cat.label)} : ${items.length} anomalie${items.length > 1 ? 's' : ''}">
+          <span class="tile-head"><span class="tile-icon">${catIcon(cat.id)}</span><span class="tile-count">${items.length}</span></span>
+          <span class="tile-name">${escapeHtml(cat.label)}</span>
+          <span class="tile-dots">${dots}</span>
+        </button>`;
+      if(filterActive) items.forEach(a=> results.push({a, cat}));
+    });
+    let html = `<div class="tiles">${tiles}</div>`;
+    if(filterActive){
+      results.sort((x,y)=> (y.a.createdAt||'').localeCompare(x.a.createdAt||''));
+      const q = searchTerm.trim();
+      const head = results.length
+        ? `${results.length} résultat${results.length > 1 ? 's' : ''}${q ? ` pour « ${escapeHtml(q)} »` : ''}`
+        : (q ? `Aucun résultat pour « ${escapeHtml(q)} »` : 'Aucune anomalie pour ce filtre');
+      html += `<div class="results-head">${head}</div>`
+        + `<div class="results-list">${results.map(r=> anomalyCardHtml(r.a, r.cat, true)).join('')}</div>`;
+    }
+    root.innerHTML = html;
+  }
+
+  // Écran d'une catégorie ouverte depuis les tuiles : en-tête avec retour,
+  // puis les fiches de la catégorie, toujours dépliées.
+  function catScreenHead(cat){
+    const items = viewAnomalies().filter(a=> a.category === cat.id).filter(matchesFilters);
+    const st = {'Non traité':0,'En cours':0,'Traité':0};
+    items.forEach(a=>{ if(st[a.statut] !== undefined) st[a.statut]++; });
+    const parts = [];
+    if(st['Non traité']) parts.push(`<span class="r">${st['Non traité']} à traiter</span>`);
+    if(st['En cours']) parts.push(`<span class="a">${st['En cours']} en cours</span>`);
+    return `<div class="cat-screen-head" data-worst="${worstColor(st)}">
+      <button class="cat-back" type="button" aria-label="Retour aux catégories">‹</button>
+      <span class="tile-icon">${catIcon(cat.id)}</span>
+      <span class="cat-screen-title">${escapeHtml(cat.label)}</span>
+      <span class="cat-screen-sum">${parts.join(' · ') || 'rien à signaler'}</span>
+    </div>`;
+  }
+
+  function renderCategories(){
+    const root = $('#categoryList');
+    if(currentView !== 'history' && !openCat){ renderTiles(root); loadVisibleAvatars(); return; }
+    root.className = 'rail' + (currentView !== 'history' && openCat ? ' cat-mode' : '');
+    const source = viewAnomalies();
+    const filterActive = currentView === 'history'
+      ? searchTerm.trim()!==''
+      : (activeFilter!=='all' || searchTerm.trim()!=='');
+    let html = '';
+    let anyVisible = false;
+
+    const inCat = currentView !== 'history' && openCat;
+    CATEGORIES.forEach(cat=>{
+      if(inCat && cat.id !== openCat) return;
+      const all = source.filter(a=>a.category===cat.id);
+      const visibleItems = all.filter(matchesFilters);
+      if(currentView === 'history' && all.length === 0) return;
+      if(!inCat && filterActive && visibleItems.length===0) return;
+      if(inCat) html += catScreenHead(cat);
+      anyVisible = true;
+      const stats = computeCatStats(cat.id);
+      const worst = worstColor(stats);
+      const isOpen = inCat || filterActive ? true : expanded.has(cat.id);
+
+      let cardsHtml = '';
+      if(isOpen){
+        if(visibleItems.length===0){
+          cardsHtml = `<div class="empty-state" style="padding:18px 4px;"><div>Aucune anomalie ${filterActive?'ne correspond au filtre':'enregistrée'} pour l'instant.</div></div>`;
+        }else{
+          cardsHtml = visibleItems.slice().sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||'')).map(a=> anomalyCardHtml(a, cat, false)).join('');
         }
         if(currentView !== 'history'){
           cardsHtml += `<button class="add-anomaly-btn" data-cat="${cat.id}">+ Ajouter une anomalie · ${escapeHtml(cat.label)}</button>`;
@@ -1559,9 +1739,12 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
         : `<div class="empty-state"><div class="big">🔍</div><div>Aucune anomalie ne correspond à votre recherche.</div></div>`;
     }
     root.innerHTML = html;
-    // Récupère les photos des collègues dont une anomalie est affichée.
+    loadVisibleAvatars();
+  }
+  // Récupère les photos des collègues dont une anomalie est affichée.
+  function loadVisibleAvatars(){
     const people = [];
-    source.forEach(a=>{
+    viewAnomalies().forEach(a=>{
       if(a.createdBy) people.push({uid: a.createdByUid || '', name: a.createdBy});
       if(a.traitePar) people.push({uid: a.traiteParUid || '', name: a.traitePar});
     });
@@ -2880,10 +3063,46 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
       openForm(items[0].category, items[0].id);
     }else{
       currentView = 'home';
+      closeCatScreen(true);
       activeFilter = 'new';
       render();
     }
   }
+
+  // Ouverture / fermeture de l'écran d'une catégorie. Une entrée est ajoutée à
+  // l'historique du navigateur : le bouton retour d'Android ramène aux tuiles
+  // au lieu de quitter l'application.
+  function scrollListTop(){
+    window.scrollTo(0, 0);
+    const rail = $('#categoryList');
+    if(rail) rail.scrollTop = 0;
+  }
+  function openCatScreen(id){
+    openCat = id;
+    try{ history.pushState({anomaliesCat: id}, ''); }catch(e){}
+    render();
+    scrollListTop();
+  }
+  // silent : fermeture sans passer par l'historique (changement de vue).
+  function closeCatScreen(silent){
+    if(!openCat) return;
+    openCat = null;
+    if(!silent){
+      try{ if(history.state && history.state.anomaliesCat){ history.back(); return; } }catch(e){}
+    }
+    render();
+    scrollListTop();
+  }
+  window.addEventListener('popstate', ()=>{
+    if(modalOpen){
+      // Retour pendant qu'une fiche est ouverte : on ferme la fiche et on reste
+      // sur l'écran de la catégorie.
+      closeModal();
+      if(openCat){ try{ history.pushState({anomaliesCat: openCat}, ''); }catch(e){} }
+      return;
+    }
+    if(openCat){ openCat = null; render(); scrollListTop(); }
+  });
   function checkForNewAnomalies(list){
     if(document.visibilityState !== 'visible') return;
     if(!sessionBaseline){
@@ -2997,6 +3216,7 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     $('#fab').addEventListener('click', openCategoryPicker);
     $('#menuBtn').addEventListener('click', openAccount);
     $('#historyBtn').addEventListener('click', ()=>{
+      closeCatScreen(true);
       currentView = currentView === 'history' ? 'home' : 'history';
       activeFilter = 'all';
       searchTerm = '';
@@ -3085,6 +3305,9 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
       render();
     });
     $('#categoryList').addEventListener('click', e=>{
+      const tileBtn = e.target.closest('.tile');
+      if(tileBtn){ haptic(8); openCatScreen(tileBtn.dataset.tile); return; }
+      if(e.target.closest('.cat-back')){ closeCatScreen(); return; }
       const addBtn = e.target.closest('.add-anomaly-btn');
       if(addBtn){ openForm(addBtn.dataset.cat); return; }
       const pill = e.target.closest('.status-pill');
