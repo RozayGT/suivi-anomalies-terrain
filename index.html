@@ -239,6 +239,20 @@
   .summary-bar span{display:block;}
   .summary-legend{font-size:11.5px; color:var(--text-dim);}
   .summary-legend .r{color:var(--red);} .summary-legend .a{color:var(--amber);} .summary-legend .g{color:var(--green);}
+  /* « X traitées cette semaine » : touchable, mène aux anomalies concernées. */
+  .week-link{
+    font:inherit; color:var(--green); background:none; border:none; padding:0; cursor:pointer;
+    text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px;
+  }
+  .week-bar{
+    flex:1; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--panel); border:1px solid var(--green-solid); border-radius:14px; padding:10px 13px;
+  }
+  .week-bar-title{font-size:13px; color:var(--green); font-weight:600;}
+  .week-bar-all{
+    font:inherit; font-size:12px; color:var(--text-dim); background:var(--panel-2);
+    border:1px solid var(--line); border-radius:999px; padding:6px 11px; cursor:pointer; white-space:nowrap;
+  }
   .tiles{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-bottom:14px;}
   .tile{
     font:inherit; color:var(--text); text-align:left; cursor:pointer;
@@ -1384,7 +1398,7 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     }, 5000);
   }
 
-  const APP_VERSION = '6.5';
+  const APP_VERSION = '6.6';
   const MAX_PHOTOS = 4;
   // Numéro d'ordre de l'anomalie au sein de sa catégorie, extrait de l'identifiant
   // (CDV-002 → 2). L'identifiant complet reste utilisé dans la fiche et l'export.
@@ -1498,7 +1512,32 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
       + (CAT_ICONS[id] || '<circle cx="12" cy="12" r="7"/>') + '</svg>';
   }
 
-  function viewAnomalies(){ return currentView === 'history' ? archivedAnomalies() : activeAnomalies(); }
+  // Traitées sur les 7 derniers jours, archivées ou non.
+  function isTreatedThisWeek(a){
+    return a.statut === 'Traité' && a.treatedAt
+      && new Date(a.treatedAt).getTime() >= Date.now() - 7*24*3600e3;
+  }
+  // Filtre « week » : l'historique montre les traitées de la semaine, y compris
+  // celles qui ne sont pas encore archivées (traitées il y a moins de 24 h).
+  function viewAnomalies(){
+    if(currentView === 'history' && activeFilter === 'week') return anomalies.filter(isTreatedThisWeek);
+    return currentView === 'history' ? archivedAnomalies() : activeAnomalies();
+  }
+  function showTreatedThisWeek(){
+    const list = anomalies.filter(isTreatedThisWeek);
+    if(!list.length) return;
+    haptic(8);
+    if(openCat) closeCatScreen();
+    currentView = 'history';
+    activeFilter = 'week';
+    searchTerm = '';
+    const si = $('#searchInput');
+    if(si) si.value = '';
+    render();
+    scrollListTop();
+    // Une seule : on ouvre directement sa fiche.
+    if(list.length === 1) openForm(list[0].category, list[0].id);
+  }
 
   function computeCatStats(catId){
     const items = viewAnomalies().filter(a=>a.category===catId);
@@ -1525,6 +1564,8 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
       if(!byUid && !byName) return false;
     }else if(activeFilter==='new'){
       if(!newBatchIds.has(a.id)) return false;
+    }else if(activeFilter==='week'){
+      if(!isTreatedThisWeek(a)) return false;
     }else if(activeFilter!=='all' && a.statut!==FILTER_MAP[activeFilter]) return false;
     if(searchTerm){
       const q = searchTerm.toLowerCase();
@@ -1536,6 +1577,16 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
 
   function renderStats(){
     const bar = $('#statsBar');
+    if(currentView === 'history' && activeFilter === 'week'){
+      const n = anomalies.filter(isTreatedThisWeek).length;
+      bar.innerHTML = `
+        <div class="week-bar">
+          <span class="week-bar-title">✓ ${n} traitée${n > 1 ? 's' : ''} cette semaine</span>
+          <button class="week-bar-all" type="button" data-week-all>Tout l'historique</button>
+        </div>
+      `;
+      return;
+    }
     if(currentView === 'history'){
       const total = archivedAnomalies().length;
       bar.innerHTML = `
@@ -1546,9 +1597,7 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     const c = {'Non traité':0,'En cours':0,'Traité':0};
     activeAnomalies().forEach(a=>{ if(c[a.statut]!==undefined) c[a.statut]++; });
     // Traitées sur les 7 derniers jours, historique compris : un peu de valorisation.
-    const weekAgo = Date.now() - 7*24*3600e3;
-    const doneWeek = anomalies.filter(a=> a.statut === 'Traité' && a.treatedAt
-      && new Date(a.treatedAt).getTime() >= weekAgo).length;
+    const doneWeek = anomalies.filter(isTreatedThisWeek).length;
     const actives = c['Non traité'] + c['En cours'];
     const seg = (n, color)=> n ? `<span style="flex:${n}; background:${color}"></span>` : '';
     bar.innerHTML = `
@@ -1556,7 +1605,9 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
         <div class="summary-top"><span class="summary-lbl">Anomalies actives</span><span class="summary-num">${actives}</span></div>
         <div class="summary-bar">${seg(c['Non traité'], 'var(--red-solid)')}${seg(c['En cours'], 'var(--amber-solid)')}</div>
         <div class="summary-legend">${actives || doneWeek
-          ? `<span class="r">${c['Non traité']} à traiter</span> · <span class="a">${c['En cours']} en cours</span> · <span class="g">${doneWeek} traitée${doneWeek > 1 ? 's' : ''} cette semaine</span>`
+          ? `<span class="r">${c['Non traité']} à traiter</span> · <span class="a">${c['En cours']} en cours</span> · ${doneWeek
+            ? `<button class="week-link" type="button" data-week>${doneWeek} traitée${doneWeek > 1 ? 's' : ''} cette semaine ›</button>`
+            : `<span class="g">0 traitée cette semaine</span>`}`
           : 'Aucune anomalie active'}</div>
       </div>
     `;
@@ -1684,7 +1735,7 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     root.className = 'rail' + (currentView !== 'history' && openCat ? ' cat-mode' : '');
     const source = viewAnomalies();
     const filterActive = currentView === 'history'
-      ? searchTerm.trim()!==''
+      ? (searchTerm.trim()!=='' || activeFilter === 'week')
       : (activeFilter!=='all' || searchTerm.trim()!=='');
     let html = '';
     let anyVisible = false;
@@ -3301,6 +3352,14 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
       }
       activeFilter = chip.dataset.filter;
       render();
+    });
+    $('#statsBar').addEventListener('click', e=>{
+      if(e.target.closest('[data-week]')){ showTreatedThisWeek(); return; }
+      if(e.target.closest('[data-week-all]')){
+        activeFilter = 'all';
+        render();
+        scrollListTop();
+      }
     });
     $('#searchInput').addEventListener('input', e=>{
       searchTerm = e.target.value;
