@@ -438,6 +438,35 @@
   }
   @media (max-width:684px){ .fab{ right:22px; } }
   .fab:active{transform:scale(0.94);}
+  /* Le bouton + s'efface quand on descend dans la liste (il masquait le bas des
+     tuiles) et revient dès qu'on remonte. */
+  .fab{transition:transform 0.22s ease, opacity 0.22s ease;}
+  .fab.fab-away{transform:translateY(96px); opacity:0; pointer-events:none;}
+
+  /* ---------- Finitions téléphone ---------- */
+  @media (max-width:899px){
+    /* La synchronisation rejoint la ligne de la date : une ligne de gagnée. */
+    .topbar > .sync-row{
+      position:absolute; right:16px; top:calc(14px + env(safe-area-inset-top));
+      padding:0; font-size:10.5px; line-height:13px; max-width:55%;
+      white-space:nowrap; overflow:hidden;
+    }
+    .topbar > .sync-row #syncLabel{overflow:hidden; text-overflow:ellipsis;}
+    .stats-bar{padding-top:12px;}
+    .summary{padding:10px 13px;}
+    .summary-bar{margin:7px 0 6px;}
+  }
+  /* Petits téléphones : le titre garde toute sa place à côté des boutons. */
+  @media (max-width:374px){
+    .brand h1{font-size:14px;}
+    .header-actions{gap:4px;}
+    .icon-btn, .avatar-btn{width:33px; height:33px;}
+  }
+  /* Filtres qui dépassent : un fondu à droite indique qu'on peut faire glisser. */
+  .chips.more-right{
+    -webkit-mask-image:linear-gradient(90deg, #000 80%, transparent);
+    mask-image:linear-gradient(90deg, #000 80%, transparent);
+  }
 
 
   /* ---------- Modal / sheet ---------- */
@@ -1422,7 +1451,7 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     }, 5000);
   }
 
-  const APP_VERSION = '6.7';
+  const APP_VERSION = '6.8';
   const MAX_PHOTOS = 4;
   // Numéro d'ordre de l'anomalie au sein de sa catégorie, extrait de l'identifiant
   // (CDV-002 → 2). L'identifiant complet reste utilisé dans la fiche et l'export.
@@ -1652,6 +1681,13 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
     wrap.innerHTML = defs.map(([k,label])=>
       `<button class="chip" data-filter="${k}" data-active="${activeFilter===k}">${label}</button>`
     ).join('');
+    updateChipsFade();
+  }
+  function updateChipsFade(){
+    const wrap = $('#filterChips');
+    if(!wrap) return;
+    const more = wrap.scrollWidth - wrap.clientWidth - wrap.scrollLeft > 4;
+    wrap.classList.toggle('more-right', more);
   }
 
   // Carte d'une anomalie. showCat : rappel de la catégorie (liste de résultats).
@@ -3091,17 +3127,35 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
   }
 
   // ---------------- Sync (temps réel via Firestore, avec cache hors ligne) ----------------
+  // Téléphone : l'état de synchronisation s'affiche dans l'en-tête, à droite de
+  // la date, avec un texte court. Grand écran : il garde sa place dans la colonne.
+  const phoneLayout = window.matchMedia('(max-width:899px)');
+  let lastSync = null;
+  function placeSyncRow(){
+    const row = document.querySelector('.sync-row');
+    const top = document.querySelector('.topbar');
+    const stats = $('#statsBar');
+    if(!row || !top || !stats) return;
+    if(phoneLayout.matches){ if(row.parentNode !== top) top.appendChild(row); }
+    else if(row.nextElementSibling !== stats){ stats.parentNode.insertBefore(row, stats); }
+    if(lastSync) updateSyncStatus(lastSync.offline, lastSync.pendingWrites);
+  }
+  try{ phoneLayout.addEventListener('change', placeSyncRow); }catch(e){}
   function updateSyncStatus(offline, pendingWrites){
+    lastSync = {offline, pendingWrites};
     const dot = $('#syncDot');
     const label = $('#syncLabel');
+    const short = phoneLayout.matches;
     if(offline){
       dot.classList.remove('live'); dot.classList.add('offline');
       label.textContent = pendingWrites
-        ? 'Hors ligne — modifications en attente d\u2019envoi'
-        : 'Hors ligne — dernières données connues';
+        ? (short ? 'Hors ligne · envoi en attente' : 'Hors ligne — modifications en attente d\u2019envoi')
+        : (short ? 'Hors ligne' : 'Hors ligne — dernières données connues');
     }else{
       dot.classList.remove('offline'); dot.classList.add('live');
-      label.textContent = 'Synchronisé à ' + nowLabel();
+      // Très petits écrans : l'heure seule, pour ne pas chevaucher la date.
+      const tiny = short && window.matchMedia('(max-width:374px)').matches;
+      label.textContent = (tiny ? '' : short ? 'Synchro · ' : 'Synchronisé à ') + nowLabel();
     }
   }
 
@@ -3281,6 +3335,20 @@ const PUSH_ENDPOINT = 'https://anomalies-push.jose-goncalves-a74.workers.dev';
 
   // ---------------- Event wiring ----------------
   function wireStaticEvents(){
+    placeSyncRow();
+    $('#filterChips').addEventListener('scroll', updateChipsFade, {passive:true});
+    window.addEventListener('resize', updateChipsFade);
+    // Bouton + : s'efface en descendant, revient en remontant.
+    let lastScrollY = window.scrollY;
+    window.addEventListener('scroll', ()=>{
+      const fab = $('#fab');
+      const y = window.scrollY;
+      if(fab){
+        if(y > lastScrollY + 6 && y > 120) fab.classList.add('fab-away');
+        else if(y < lastScrollY - 6 || y < 120) fab.classList.remove('fab-away');
+      }
+      lastScrollY = y;
+    }, {passive:true});
     // Empêche l'apparition des poignées de sélection et du menu contextuel
     // (à l'origine de la bannière de recherche sur certains Android),
     // sauf dans les champs où l'on saisit réellement du texte.
